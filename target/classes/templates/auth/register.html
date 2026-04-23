@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Register</title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}"/>
+</head>
+<body>
+<main class="narrow">
+    <h1>Create account</h1>
+    <form id="register-form">
+        <label>
+            Username
+            <input type="text" name="username" id="username" required autocomplete="username" maxlength="100"/>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" id="password" required autocomplete="new-password" minlength="8"/>
+        </label>
+        <p class="hint">Password must be at least 8 characters.</p>
+        <p class="error" id="error" hidden></p>
+        <div class="form-actions">
+            <button type="submit">Register</button>
+            <a th:href="@{/login}">Back to sign in</a>
+        </div>
+    </form>
+    <script th:inline="javascript">
+        const registerUrl = /*[[@{/api/auth/register}]]*/ '/api/auth/register';
+        const productsUrl = /*[[@{/products}]]*/ '/products';
+        document.getElementById('register-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('error');
+            err.hidden = true;
+            const body = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value
+            };
+            const res = await fetch(registerUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                window.location.href = productsUrl;
+                return;
+            }
+            let msg = 'Registration failed';
+            try {
+                const data = await res.json();
+                if (data.error) msg = data.error;
+            } catch (_) { /* ignore */ }
+            err.textContent = msg;
+            err.hidden = false;
+        });
+    </script>
+</main>
+</body>
+</html>

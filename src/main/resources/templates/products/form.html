@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="${product.id != null ? 'Edit product' : 'New product'}">Product</title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}"/>
+</head>
+<body>
+<main>
+    <h1 th:text="${product.id != null ? 'Edit product' : 'New product'}">Product</h1>
+    <form th:action="@{/products}" method="post" th:object="${product}">
+        <input type="hidden" th:field="*{id}"/>
+        <label>
+            Name
+            <input type="text" th:field="*{name}" required maxlength="255"/>
+        </label>
+        <label>
+            Price
+            <input type="number" th:field="*{price}" step="0.01" min="0" required/>
+        </label>
+        <div class="form-actions">
+            <button type="submit">Save</button>
+            <a th:href="@{/products}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>

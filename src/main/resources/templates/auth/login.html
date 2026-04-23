@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Sign in</title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}"/>
+</head>
+<body>
+<main class="narrow">
+    <h1>Sign in</h1>
+    <p class="muted">JWT is returned in JSON and stored in an HttpOnly cookie for browser access to protected pages.</p>
+    <form id="login-form">
+        <label>
+            Username
+            <input type="text" name="username" id="username" required autocomplete="username" maxlength="100"/>
+        </label>
+        <label>
+            Password
+            <input type="password" name="password" id="password" required autocomplete="current-password" minlength="8"/>
+        </label>
+        <p class="error" id="error" hidden></p>
+        <div class="form-actions">
+            <button type="submit">Sign in</button>
+            <a th:href="@{/register}">Create an account</a>
+        </div>
+    </form>
+    <script th:inline="javascript">
+        const loginUrl = /*[[@{/api/auth/login}]]*/ '/api/auth/login';
+        const productsUrl = /*[[@{/products}]]*/ '/products';
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('error');
+            err.hidden = true;
+            const body = {
+                username: document.getElementById('username').value.trim(),
+                password: document.getElementById('password').value
+            };
+            const res = await fetch(loginUrl, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                credentials: 'same-origin',
+                body: JSON.stringify(body)
+            });
+            if (res.ok) {
+                window.location.href = productsUrl;
+                return;
+            }
+            let msg = 'Sign in failed';
+            try {
+                const data = await res.json();
+                if (data.error) msg = data.error;
+            } catch (_) { /* ignore */ }
+            err.textContent = msg;
+            err.hidden = false;
+        });
+    </script>
+</main>
+</body>
+</html>

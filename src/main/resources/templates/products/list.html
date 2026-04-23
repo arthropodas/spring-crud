@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>Products</title>
+    <link rel="stylesheet" th:href="@{/static/styles.css}"/>
+</head>
+<body>
+<main>
+    <div class="top-bar">
+        <h1 style="margin:0">Products</h1>
+        <nav>
+            <a th:href="@{/products/new}">Add product</a>
+            <button type="button" id="logout-btn" class="link-button">Sign out</button>
+        </nav>
+    </div>
+    <p class="flash" th:if="${message}" th:text="${message}"></p>
+    <script th:inline="javascript">
+        const logoutUrl = /*[[@{/api/auth/logout}]]*/ '/api/auth/logout';
+        const loginUrl = /*[[@{/login}]]*/ '/login';
+        document.getElementById('logout-btn').addEventListener('click', async () => {
+            await fetch(logoutUrl, {method: 'POST', credentials: 'same-origin'});
+            window.location.href = loginUrl;
+        });
+    </script>
+    <table>
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Price</th>
+            <th></th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="p : ${products}">
+            <td th:text="${p.id}">1</td>
+            <td th:text="${p.name}">Name</td>
+            <td th:text="${#numbers.formatDecimal(p.price, 1, 2)}">0.00</td>
+            <td class="actions">
+                <a th:href="@{/products/{id}/edit(id=${p.id})}">Edit</a>
+                <form th:action="@{/products/{id}/delete(id=${p.id})}" method="post" class="inline">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
